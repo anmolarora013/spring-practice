@@ -64,3 +64,31 @@ Fill in the "Actual" column from your own run. The "Expected" column is what I'd
 - Singleton is the default scope, so beans must be stateless or thread-safe.
 - Auto-configuration configures beans based on what is on the classpath and in the properties.
 - `@Profile` controls which beans exist. `@Primary` and `@Qualifier` choose between beans that do exist.
+
+## Startup and request flow (Exercise 1)
+
+### At startup
+1. `main()` calls `SpringApplication.run`, which creates the container (`ApplicationContext`).
+2. Spring loads configuration. `application.properties` is read first, then the profile file for the active profile (`application-formal.properties`), which overrides matching keys. Environment variables and command-line arguments override both.
+3. Component scan (started by `@SpringBootApplication`) finds the `@Service` and `@RestController` classes. `@Profile` filters them, so only `FormalGreetingService` becomes a bean and `CasualGreetingService` is skipped.
+4. `@ConfigurationPropertiesScan` finds the `GreetingProperties` record and binds `greeting.suffix` into it. `@Validated` with `@NotBlank` fails startup if the value is missing.
+5. Spring works out dependencies by type and builds beans in the order needed. `GreetingController` needs a `GreetingService` (`FormalGreetingService`), which needs `GreetingProperties`. So the properties record is created first, and each dependency is passed in through the constructor.
+6. `@PostConstruct` runs once each bean is built, so the `>>>` line appears in the log.
+7. Tomcat starts and the log prints `Started ...`.
+
+### On a request: `GET /greet?name=Anmol`
+`DispatcherServlet` receives the request and `@GetMapping("/greet")` routes it to the controller. `@RequestParam` binds `name`. The controller calls `greetingService.greet(name)` on the single shared instance, and the returned string becomes the response body.
+
+### What each experiment showed
+
+| Experiment | What happened | Lesson |
+| --- | --- | --- |
+| No active profile | `NoSuchBeanDefinitionException`: no `GreetingService` bean existed | `@Profile` decides which beans exist at all |
+| Counter in a singleton | The count kept climbing across refreshes | One shared instance serves every request, so beans must be stateless or thread-safe |
+| Prototype bean injected into a singleton | Still one instance | The singleton asked Spring only once, at startup. Use `ObjectProvider` (or `@Lookup`, or a scoped proxy) to get a fresh bean each time |
+| `@ConfigurationProperties` record | Typed, validated settings in one place | Use it for groups of settings. Use `@Value` for one-off values |
+| Profile-specific properties files | The profile file overrode the base file | More specific configuration wins |
+
+### Main idea
+I declare what I need, and Spring decides what to create and how to connect it, based on the classpath, the active profiles and the properties.
+ 
