@@ -1,9 +1,5 @@
 # Spring Notes
 
-Running notes for `spring-practice`. One section per exercise. Reword anything that doesn't sound like you before an interview.
-
----
-
 ## Exercise 1: IoC and Dependency Injection (6 Dec 2026)
 
 ### What I built
@@ -24,8 +20,6 @@ Constructor, setter or field injection. I use **constructor injection**:
 - Required dependencies are enforced. The app fails at startup if one is missing.
 - Unit tests can use plain `new` with a mock, with no Spring involved.
 - Circular dependencies fail fast.
-
-Don't confuse this with the three ways to *configure* beans: XML, Java config (`@Configuration` with `@Bean`), and annotations (`@Component`, `@Service`). Annotations are the modern default.
 
 **3. What is the default bean scope?**
 **Singleton.** One shared instance per container, created at startup and given to every class that injects it. So a singleton bean must not hold per-request or per-user mutable state, because many threads share it. Other scopes: prototype (new instance each time), request, session.
@@ -51,12 +45,6 @@ The `>>>` line from `@PostConstruct` appears *before* the `Started` line, so bea
 - Cause: no profile was active, so both `@Profile` services were switched off.
 - Fix: `spring.profiles.active=formal`. The log line `The following 1 profile is active: "formal"` confirms it.
 
-**Failed to configure a DataSource**
-- Key lines: `'url' attribute is not specified and no embedded datasource could be configured` and `Failed to determine a suitable driver class`.
-- Cause: a JDBC and Spring Session JDBC starter was on the classpath, so Boot tried to create a database connection I never configured.
-- Fix: remove the unneeded dependency from `pom.xml` and reload Maven.
-- Lesson: this is auto-configuration at work. Boot looks at the classpath and configures beans to match. Read the `Description`, `Reason` and `Action` block at the bottom of the error, not the long chain above it.
-
 ### Break-it log
 Fill in the "Actual" column from your own run. The "Expected" column is what I'd expect, so confirm it.
 
@@ -76,7 +64,3 @@ Fill in the "Actual" column from your own run. The "Expected" column is what I'd
 - Singleton is the default scope, so beans must be stateless or thread-safe.
 - Auto-configuration configures beans based on what is on the classpath and in the properties.
 - `@Profile` controls which beans exist. `@Primary` and `@Qualifier` choose between beans that do exist.
-
-### Still to do
-- Complete the break-it table with actual messages.
-- Add a unit test for the controller using Mockito, without starting Spring.
