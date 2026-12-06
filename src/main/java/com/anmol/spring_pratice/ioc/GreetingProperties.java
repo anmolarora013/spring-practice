@@ -1,4 +1,4 @@
-package com.anmol.spring_pratice;
+package com.anmol.spring_pratice.ioc;
 
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;

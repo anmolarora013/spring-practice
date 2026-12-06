@@ -1,4 +1,4 @@
-package com.anmol.spring_pratice;
+package com.anmol.spring_pratice.ioc;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.boot.SpringApplication;

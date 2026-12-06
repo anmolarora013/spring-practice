@@ -1,4 +1,4 @@
-package com.anmol.spring_pratice;
+package com.anmol.spring_pratice.ioc;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
