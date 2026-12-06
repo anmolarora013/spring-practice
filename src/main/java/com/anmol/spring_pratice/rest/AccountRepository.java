@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 
-@Component
+@Repository
 public class AccountRepository {
     private final Map<Long,Account> store = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong();
