@@ -178,7 +178,7 @@ My actual validation responses after adding the handler:
     "timeStamp": "2026-12-06T13:42:59.393757Z"
 }
 ```
-The second one shows why `@NotNull` is needed next to `@PositiveOrZero`. The key is `timeStamp` because that's the record component name. The convention is `timestamp`, so rename it before anything depends on it.
+The second one shows why `@NotNull` is needed next to `@PositiveOrZero`.
 
 ### Real mistakes I made and fixed
 - Wrong paths: a missing `}` in `"/{id"`, a `PUT` mapping on the list endpoint, and paths repeating `/accounts` after the class-level `@RequestMapping`. REST paths are nouns, and the HTTP method is the verb.
@@ -195,11 +195,6 @@ The second one shows why `@NotNull` is needed next to `@PositiveOrZero`. The key
 - A `@RestControllerAdvice` gives every error one consistent shape without try/catch in controllers.
 - Use `BigDecimal` for money.
 
-### Still to do
-- Fill in the "before" column from a run without the advice class.
-- Rename `timeStamp` to `timestamp` in `ErrorResponse`.
-- Write tests for the controller and service (week 6-7).
-- Replace the in-memory repository with Spring Data JPA (next).
 
 <a id="ex3"></a>
  
