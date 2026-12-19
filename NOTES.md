@@ -4,7 +4,6 @@
 
 ## Index
 - [Exercise 1: IoC and Dependency Injection](#ex1)
-- [Startup and request flow](#ex1-flow)
 - [Exercise 2: REST CRUD](#ex2)
 - [Exercise 3: Spring Data JPA](#ex3)
 ---
