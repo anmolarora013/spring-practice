@@ -1,0 +1,12 @@
+### Create an account
+POST http://localhost:8080/accounts
+Content-Type: application/json
+
+{
+  "holderName": "Anmol",
+  "balance": 1000.00,
+  "status": "ACTIVE"
+}
+
+### Get all accounts
+GET http://localhost:8080/accounts/?id=2

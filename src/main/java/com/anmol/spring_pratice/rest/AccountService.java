@@ -13,7 +13,7 @@ public class AccountService {
     }
 
     public AccountResponse create(CreateAccountRequest request){
-        Account account =new Account(accountRepository.nextId(),request.holderName(),request.balance(),AccountStatus.ACTIVE);
+        Account account =new Account(request.holderName(),request.balance(),AccountStatus.ACTIVE);
 
         return toResponse(accountRepository.save(account));
     }
@@ -42,9 +42,8 @@ public class AccountService {
         return accountRepository.findAll().stream().map(this::toResponse).toList();
     }
     public void delete(Long id){
-        boolean deleted = accountRepository.deleteById(id);
-
-        if (!deleted) throw new AccountNotFoundException(id);
+        if (!accountRepository.existsById(id))throw new AccountNotFoundException(id);
+        accountRepository.deleteById(id);
     }
 
     private AccountResponse toResponse(Account account){
