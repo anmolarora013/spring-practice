@@ -197,4 +197,61 @@ The second one shows why `@NotNull` is needed next to `@PositiveOrZero`.
 
 
 <a id="ex3"></a>
+## Exercise 3: Spring Data JPA with Postgres (27 Dec 2026)
+
+### What I built
+- Postgres 16 in Docker (`docker-compose.yml`), connected through `spring.datasource.*` in `application.properties`.
+- `Account` turned into a JPA `@Entity`: `@Id`, `@GeneratedValue(strategy = IDENTITY)`, `@Enumerated(EnumType.STRING)` on `status`, and a protected no-arg constructor.
+- `AccountRepository` became `interface ... extends JpaRepository<Account, Long>`. The in-memory map and `nextId()` are gone.
+- Service changes: the database assigns the id, and `deleteById` returns `void`, so I call `existsById` first and throw `AccountNotFoundException`.
+- Built side by side in a new `restjpa` package (beans renamed `Jpa...`, path `/jpa/accounts`, advice limited with `basePackages`) so the in-memory version still runs.
+- The controller and error handling needed almost no change, which is the point of the layers.
+
+### Answers
+**What does `@Entity` do?** It marks the class as persistent. Hibernate maps the class to a table and its fields to columns. It needs an `@Id` and a no-arg constructor.
+
+**What does `JpaRepository` give me for free?** CRUD methods (`save`, `findById`, `findAll`, `deleteById`, `existsById`, `count`), paging and sorting, and derived queries from method names such as `findByHolderName`. I write only the interface, and Spring generates the implementation at startup.
+
+**`ddl-auto` values**
+
+| Value | Effect |
+| --- | --- |
+| `none` | Does nothing to the schema |
+| `validate` | Checks the schema matches the entities, fails at startup if not |
+| `update` | Adds missing tables and columns, never drops or renames |
+| `create` | Drops and recreates the schema at startup |
+| `create-drop` | Like `create`, and drops the schema at shutdown |
+
+Production should use `none` or `validate`, with schema changes made through migrations (Flyway or Liquibase). `update` is fine for practice but unpredictable on real data.
+
+**Why `EnumType.STRING`?** The default, `ORDINAL`, stores the enum's position. Reordering or inserting constants would silently change the meaning of old rows. `STRING` stores the name (`ACTIVE`), which is readable and stable.
+
+**Why did `Asia/Calcutta` fail?** The pgjdbc driver sends the JVM's default timezone when it connects. `Asia/Calcutta` is a legacy alias, and the Postgres image only accepts the canonical `Asia/Kolkata`. Fix: run the JVM with `-Duser.timezone=Asia/Kolkata` (VM options), or call `TimeZone.setDefault(...)` first in `main`.
+
+### Errors I hit and broke on purpose
+
+| Case | What I saw | Lesson |
+| --- | --- | --- |
+| Timezone | `FATAL: invalid value for parameter "TimeZone": "Asia/Calcutta"`, then `HHH100046` | The JVM zone is sent to the database. Use the canonical zone name |
+| Wrong password | `password authentication failed for user "practice"` | Read the `Caused by` at the bottom, because Hibernate wraps the driver error |
+| Container stopped | `Unable to create requested service ...` | Hibernate's wrapper message. The root cause is the connection being refused, so check `docker ps` and the `Caused by` lines |
+| `ddl-auto=validate` on an empty database | _(not run; expected a schema-validation failure for the missing table)_ | `validate` protects production from schema drift |
+| Unknown id | 404 with my JSON error body | The service still throws `AccountNotFoundException` and the advice class handles it, so nothing changed for the client |
+
+### How to read the SQL
+`spring.jpa.show-sql=true` prints `Hibernate: ...` lines in the Run panel. Values show as `?`. For bound values, set `logging.level.org.hibernate.orm.jdbc.bind=trace`. Inspect the data with `docker compose exec db psql -U practice -d practice`.
+
+### Interview one-liners
+- JPA is the specification, Hibernate is the implementation, and Spring Data JPA removes the repository boilerplate.
+- A Spring Data repository is an interface, and Spring generates the implementation.
+- Use `EnumType.STRING`, never `ORDINAL`.
+- `ddl-auto=update` is for practice, and production uses migrations with `none` or `validate`.
+- Data survives a restart because it lives in the database and not in the JVM.
+
+### Still to do
+- Run the `validate` experiment and fill in the real message.
+- Next topics: entity relationships, lazy vs eager loading, the N+1 problem, and `@Transactional`.
+
+[Back to index](#index)
+
  
